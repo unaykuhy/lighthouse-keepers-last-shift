@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lighthouse Keeper's Last Shift</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<main id="stage" aria-label="The Lighthouse Keeper's Last Shift, an escape room game">
+  <div id="scene"></div>
+  <header id="hud">
+    <div id="title-block">
+      <h1>The Lighthouse Keeper's Last Shift</h1>
+      <p id="objective">The light is out and the door has locked itself. Restore the lamp. Escape.</p>
+    </div>
+    <div id="hud-right">
+      <div id="ship-meter" title="Distance to the rocks">
+        <span class="ship-label">SHIP</span>
+        <div id="ship-track"><div id="ship-fill"></div><span id="ship-icon">⛵</span></div>
+        <span id="clock">12:00</span>
+      </div>
+      <button id="hint-btn" type="button">💡 Hint</button>
+      <button id="sound-btn" type="button" aria-label="Toggle sound">🔊</button>
+      <button id="restart-btn" type="button">↺ Restart</button>
+    </div>
+  </header>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="tooltip"></div>
+  <section id="overlay" hidden>
+    <div id="overlay-card">
+      <button id="overlay-close" type="button" aria-label="Close">✕</button>
+      <div id="overlay-body"></div>
+    </div>
+  </section>
+  <footer id="inventory-bar">
+    <span id="inventory-label">INVENTORY</span>
+    <div id="inventory"></div>
+    <span id="selected-label">Click a glowing object. Select an item, then click where to use it.</span>
+  </footer>
+  <section id="win-screen" hidden>
+    <div id="win-card">
+      <div class="win-lamp">🔦</div>
+      <h2>The light turns again.</h2>
+      <p>The ship swings wide of the rocks, horn sounding twice in thanks.<br>
+      You step into the storm air, keeper of the last shift no more.</p>
+      <p id="win-stats"></p>
+      <button id="win-restart" type="button">Play again</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./src/game.js"></script>
+</body>
+</html>
