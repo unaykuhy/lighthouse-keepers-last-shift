@@ -351,8 +351,8 @@ export function roomSvg(s) {
   <path d="M92 720 q-6-150 34-196 q24-26 52 0 q40 46 34 196 Z" fill="#22303a"/>
   <path d="M126 524 q26 18 52 0 l6 196 h-64 Z" fill="#2e4a5a"/>
   <circle cx="152" cy="486" r="34" fill="#e8c39a"/>
-  <path d="M118 478 q34-30 68 0 l6-16 q-40-24-80 0 Z" fill="#16242c"/>
-  <rect x="112" y="474" width="80" height="10" rx="5" fill="#16242c"/>
+  <path d="M122 462 q30-26 60 0 l4-14 q-34-20-68 0 Z" fill="#16242c"/>
+  <rect x="116" y="458" width="72" height="9" rx="4" fill="#16242c"/>
   <path d="M126 506 q26 26 52 0 q-4 34-26 38 q-22-4-26-38Z" fill="#d9d9d9"/>
   <circle cx="140" cy="486" r="4" fill="#33240f"/><circle cx="164" cy="486" r="4" fill="#33240f"/>
   <path d="M196 560 q44 18 58 58" fill="none" stroke="#22303a" stroke-width="24" stroke-linecap="round"/>
