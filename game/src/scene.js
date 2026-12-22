@@ -33,8 +33,6 @@ ${s.lightOn ? `
 
 <!-- live readouts painted over the artwork so codes are earned, not shown -->
 <g>
-  <rect x="1192" y="238" width="80" height="34" rx="7" fill="#101c24"/>
-  <text x="1232" y="262" text-anchor="middle" font-size="22" fill="${s.panelPower ? "#7dffb0" : "#54656f"}" font-family="Courier New" letter-spacing="3">${s.panelPower ? (s.keypadEntry || "----") : "····"}</text>
 </g>
 ${s.bigKeyDropped && !s.inventory.includes("bigKey") && !s.doorUnlocked ? `
   <g class="sparkle"><circle cx="1135" cy="178" r="20" fill="rgba(20,14,4,.55)"/>
