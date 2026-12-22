@@ -28,8 +28,6 @@ export function roomSvg(s) {
 <image href="./assets/room.webp" x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/>
 ${s.lightOn ? `
   <circle cx="640" cy="92" r="150" fill="url(#lampHalo)"/>
-  <g class="beam"><polygon points="640,92 1080,10 1080,160" fill="url(#beamGrad)" opacity=".5"/>
-  <polygon points="640,92 200,10 200,160" fill="url(#beamGrad)" opacity=".5"/></g>
   <circle cx="640" cy="240" r="130" fill="url(#lampHalo)" opacity=".35"/>` : `
   <rect width="1280" height="720" fill="rgba(8,18,28,.18)"/>`}
 
