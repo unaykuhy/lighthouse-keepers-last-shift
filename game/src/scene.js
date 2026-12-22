@@ -249,6 +249,52 @@ export function roomSvg(s) {
   <rect class="ring pulse" x="1150" y="150" width="124" height="424" rx="14"/>
 </g>
 
+
+<!-- keeper's life: barometer, tide chart, coat, rope, lantern, crates, oil -->
+<g>
+  <circle cx="96" cy="196" r="44" fill="#6d4a24"/><circle cx="96" cy="196" r="35" fill="#fdf3d8"/>
+  <path d="M68 214 a32 32 0 0 1 56 0" fill="none" stroke="#b03a2e" stroke-width="5"/>
+  <line x1="96" y1="196" x2="76" y2="176" stroke="#33240f" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="96" cy="196" r="5" fill="url(#brass)"/>
+  <text x="96" y="256" text-anchor="middle" font-size="13" font-weight="bold" fill="#5d3b1e">STORM</text>
+  <rect x="452" y="150" width="76" height="104" rx="5" fill="#f0dfba" stroke="#8a6420" stroke-width="3"/>
+  <path d="M460 226 q12-30 24-8 t24-22" fill="none" stroke="#2e6b84" stroke-width="3"/>
+  <path d="M460 238 q12-24 24-6 t24-16" fill="none" stroke="#7fb6c9" stroke-width="3"/>
+  <text x="490" y="168" text-anchor="middle" font-size="12" font-weight="bold" fill="#5d4a2a">TIDES</text>
+  <circle cx="490" cy="144" r="5" fill="#b03a2e"/>
+  <path d="M758 128 q10 14 0 26 M758 154 l-16 66 q16 10 32 0 l-16-66" fill="#33505e"/>
+  <ellipse cx="758" cy="126" rx="26" ry="8" fill="#22303a"/><rect x="742" y="104" width="32" height="24" rx="6" fill="#22303a"/>
+  <path d="M742 220 q16 12 32 0 l4 44 h-40 Z" fill="#2e4a5a"/>
+  <circle cx="758" cy="244" r="4" fill="url(#brass)"/><circle cx="758" cy="262" r="4" fill="url(#brass)"/>
+  <g fill="none" stroke="#a97f3d" stroke-width="7">
+    <ellipse cx="300" cy="560" rx="52" ry="17"/><ellipse cx="300" cy="546" rx="44" ry="15"/><ellipse cx="300" cy="533" rx="35" ry="12"/>
+  </g>
+  <line x1="1064" y1="96" x2="1064" y2="132" stroke="#43545f" stroke-width="4"/>
+  <rect x="1042" y="132" width="44" height="58" rx="9" fill="#2e3c46"/>
+  <rect x="1050" y="140" width="28" height="42" rx="6" fill="#ffe9b8" opacity=".92"/>
+  <path class="flame" d="M1058 176 q6-18 12 0 q-6 6-12 0Z" fill="#ffb347"/>
+  <rect x="1038" y="188" width="52" height="9" rx="4" fill="url(#brass)"/>
+  ${[0,1,2].map(i=>`<rect x="${252+i*34}" y="392" width="27" height="40" rx="6" fill="${['#7fb6c9','#c9973f','#b03a2e'][i]}" opacity=".9"/><rect x="${257+i*34}" y="384" width="17" height="10" rx="3" fill="#6d4a24"/>`).join("")}
+  <rect x="244" y="432" width="116" height="9" rx="4" fill="#6d4a24"/>
+  <path d="M70 448 q26-20 52 0 l-6 14 h-40 Z" fill="#51606a"/><circle cx="96" cy="428" r="7" fill="#2e3c46"/>
+  <path d="M118 440 q18 2 14 16" fill="none" stroke="#51606a" stroke-width="6"/>
+</g>
+<g class="hotspot" data-action="crate" tabindex="0" role="button" aria-label="Supply crates">
+  <rect class="glow" x="846" y="540" width="128" height="86" rx="10" fill="#ffd76a"/>
+  <rect x="854" y="556" width="74" height="62" fill="#8a5c33" stroke="#5d3b1e" stroke-width="4"/>
+  <path d="M854 556 l74 62 M928 556 l-74 62" stroke="#5d3b1e" stroke-width="4"/>
+  <rect x="916" y="532" width="56" height="50" fill="#a06a3a" stroke="#5d3b1e" stroke-width="4"/>
+  <path d="M916 532 l56 50 M972 532 l-56 50" stroke="#5d3b1e" stroke-width="4"/>
+  ${s.oilTaken ? "" : `<g class="sparkle"><rect x="934" y="492" width="30" height="42" rx="7" fill="#b03a2e"/>
+    <path d="M949 492 l14-18" stroke="#8a6420" stroke-width="6" stroke-linecap="round"/>
+    <rect x="941" y="504" width="16" height="18" fill="#ffe9b8"/></g>`}
+  <rect class="ring pulse" x="846" y="488" width="128" height="138" rx="10"/>
+</g>
+<g class="hotspot" data-action="coat" tabindex="0" role="button" aria-label="Keeper's coat and hat">
+  <rect class="glow" x="716" y="96" width="84" height="180" rx="12" fill="#ffd76a"/>
+  <rect class="ring" x="716" y="96" width="84" height="180" rx="12"/>
+</g>
+
 <!-- compass rug: the clue hidden in plain sight, nine stars -->
 <g class="hotspot" data-action="rug" tabindex="0" role="button" aria-label="Compass rug">
   <ellipse class="glow" cx="640" cy="638" rx="252" ry="52" fill="#ffd76a"/>

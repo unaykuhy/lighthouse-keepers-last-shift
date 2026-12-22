@@ -9,6 +9,7 @@ const ITEMS = {
   journalPage: { icon: "📄", name: "Torn page" },
   fuse: { icon: "🔌", name: "Spare fuse" },
   bigKey: { icon: "🔑", name: "Big key" },
+  oilCan: { icon: "🛢️", name: "Lamp oil" },
 };
 const DIAL_CODE = [7, 4, 9];       // 7 gulls, 4 masts, 9 rug stars
 const KEYPAD_CODE = "1147";        // the clock stopped at 11:47
@@ -16,7 +17,7 @@ const WHEEL_ORDER = ["E", "N", "W", "S"]; // brass points of the compass rug
 
 const freshState = () => ({
   cupMoved: false, drawerOpen: false, fuseBoxOpen: false, panelPower: false,
-  lightOn: false, bigKeyDropped: false, doorUnlocked: false, won: false,
+  lightOn: false, bigKeyDropped: false, oilTaken: false, lampOiled: false, clicks: 0, doorUnlocked: false, won: false,
   dial: [0, 0, 0], keypadEntry: "", wheelStep: 0,
   inventory: [], selected: null, hintsUsed: 0, hintLevel: {},
   shipProgress: 0, startedAt: Date.now(), sound: true,
@@ -51,7 +52,8 @@ function objective() {
     s.won ? "The light turns again. The ship is safe." :
     s.doorUnlocked ? "The padlock is open. Turn the wheel the way the compass rug points." :
     s.lightOn ? "The lamp burns! Something fell beneath the clock. Take it to the door." :
-    s.panelPower ? "The panel hums. Enter the keeper's code, then pull the lever." :
+    s.panelPower && !s.lampOiled ? "The panel hums. Enter the code — and find lamp oil for the dry reservoir." :
+    s.panelPower ? "The panel hums. Code accepted, oil ready. Pull the lever." :
     s.fuseBoxOpen ? "Fit the spare fuse into the panel. The screwdriver will help." :
     s.drawerOpen ? "Count what the room shows you. The fuse dial wants three numbers." :
     "The light is out and the door has locked itself. Restore the lamp. Escape.";
@@ -60,7 +62,7 @@ function render() {
   sceneEl.innerHTML = roomSvg(s);
   objective();
   const inv = $("inventory"); inv.innerHTML = "";
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const id = s.inventory[i];
     if (!id) { inv.innerHTML += `<div class="empty-slot"></div>`; continue; }
     const b = document.createElement("button");
@@ -175,9 +177,21 @@ const ACTIONS = {
   window: () => toast(s.lightOn
     ? "The beam sweeps the water. The ship is turning, horn sounding thanks."
     : "Through the glass: a ship, too close to the Reef of Bells, and getting closer."),
-  lamp: () => toast(s.lightOn
-    ? "The great lamp turns, throwing its beam across the storm."
-    : "The great lamp is dark. No power, no light, no open door."),
+  lamp: () => {
+    if (s.lightOn) return toast("The great lamp turns, throwing its beam across the storm.");
+    if (!s.lampOiled && s.inventory.includes("oilCan")) {
+      take("oilCan"); s.lampOiled = true; clunk(); render();
+      return toast("Lamp oil poured into the reservoir. Now the lever has something to burn.");
+    }
+    toast(s.lampOiled
+      ? "The reservoir is full and the wick trimmed. It only wants the lever."
+      : "The great lamp is dark — and its oil reservoir is bone dry.");
+  },
+  crate: () => {
+    if (!s.oilTaken) { s.oilTaken = true; render(); give("oilCan", "Behind the supply crates: a can of lamp oil. Taken."); }
+    else toast("Salt pork, rope, and forty years of keeper's odds and ends.");
+  },
+  coat: () => toast("The keeper's oilskin coat, still dripping. In the pocket: a note — \"East first.\" The rug again."),
   painting: () => openOverlay(`
     <h2>Painting — "Gulls over the wreck, 1887"</h2>
     <p>Seven gulls wheel over a foundering ship. The keeper painted every one
@@ -223,6 +237,7 @@ const ACTIONS = {
     if (s.lightOn) return toast("The lever is thrown. The lamp does the rest.");
     if (!s.panelPower) return toast("The lever moves, but nothing answers. The panel has no power.");
     if (s.keypadEntry !== KEYPAD_CODE) return toast("The lever is locked until the keypad code is accepted.");
+    if (!s.lampOiled) return toast("The lever sparks — but the lamp's oil reservoir is dry. Find lamp oil first.");
     s.lightOn = true; s.bigKeyDropped = true; clunk(); chime(); render();
     toast("The lamp ROARS to life — and something brass clatters down beneath the clock!");
   },
@@ -249,11 +264,11 @@ const LABELS = {
   stove: "Iron stove", clock: "Clock, stopped 11:47", map: "Sea chart",
   cup: "Enamel cup", journal: "Keeper's journal", drawer: "Table drawer (lock)",
   fusebox: "Fuse box (dial lock)", panel: "Electric panel (keypad lock)",
-  lever: "Lamp lever", door: "Steel door (padlock + wheel)", rug: "Compass rug",
+  lever: "Lamp lever", crate: "Supply crates", coat: "Keeper's coat", door: "Steel door (padlock + wheel)", rug: "Compass rug",
 };
 function bindHotspots() {
   document.querySelectorAll(".hotspot").forEach(el => {
-    const act = () => { click(); ACTIONS[el.dataset.action]?.(); };
+    const act = () => { s.clicks++; click(); ACTIONS[el.dataset.action]?.(); };
     el.addEventListener("click", act);
     el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
     el.addEventListener("mousemove", e => {
@@ -291,6 +306,9 @@ function hintStage() {
     s.fuseBoxOpen ? 2 : s.drawerOpen ? 1 : 0;
 }
 $("hint-btn").onclick = () => {
+  if (Date.now() - s.startedAt < 45000 && s.clicks < 8)
+    return toast("Give the room a moment first, keeper. Look, click, count — the hint will come when you stall.");
+
   const stage = hintStage();
   const level = Math.min(s.hintLevel[stage] || 0, 2);
   s.hintLevel[stage] = level + 1; s.hintsUsed++;
@@ -323,7 +341,7 @@ const shot = new URLSearchParams(location.search).get("shot");
 if (shot === "hero") {
   Object.assign(s, { cupMoved: true, drawerOpen: true, fuseBoxOpen: true, panelPower: true,
     lightOn: true, bigKeyDropped: true, keypadEntry: "1147", dial: [7, 4, 9],
-    inventory: ["screwdriver", "journalPage", "bigKey"], shipProgress: .45 });
+    inventory: ["screwdriver", "journalPage", "oilCan", "bigKey"], oilTaken: true, lampOiled: true, shipProgress: .45 });
 } else if (shot === "keypad") {
   Object.assign(s, { cupMoved: true, drawerOpen: true, fuseBoxOpen: true, panelPower: true,
     keypadEntry: "114", dial: [7, 4, 9], inventory: ["screwdriver", "journalPage"], shipProgress: .3 });
@@ -332,7 +350,7 @@ if (shot === "hero") {
     inventory: ["screwdriver", "journalPage"], shipProgress: .2 });
 } else if (shot === "win") {
   Object.assign(s, { cupMoved: true, drawerOpen: true, fuseBoxOpen: true, panelPower: true,
-    lightOn: true, bigKeyDropped: true, doorUnlocked: true, won: true,
+    lightOn: true, bigKeyDropped: true, doorUnlocked: true, won: true, oilTaken: true, lampOiled: true,
     keypadEntry: "1147", dial: [7, 4, 9], inventory: ["screwdriver", "journalPage"], shipProgress: .6 });
 }
 render();
