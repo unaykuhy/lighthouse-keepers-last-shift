@@ -1,5 +1,9 @@
 # The Lighthouse Keeper's Last Shift
 
+[![make.fun · best-escape-room-game-20261221-1600](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/unaykuhy/lighthouse-keepers-last-shift/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard)
+[![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/unaykuhy/lighthouse-keepers-last-shift/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+
 An original escape room game for the make.fun best-escape-room-game bounty.
 
 The lamp has gone out at midnight, the steel door has bolted itself, and a ship
