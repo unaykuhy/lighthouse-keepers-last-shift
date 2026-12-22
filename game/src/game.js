@@ -10,6 +10,7 @@ const ITEMS = {
   fuse: { icon: "🔌", name: "Spare fuse" },
   bigKey: { icon: "🔑", name: "Big key" },
   oilCan: { icon: "🛢️", name: "Lamp oil" },
+  compass: { icon: "🧭", name: "Brass compass" },
 };
 const DIAL_CODE = [7, 4, 9];       // 7 gulls, 4 masts, 9 rug stars
 const KEYPAD_CODE = "1147";        // the clock stopped at 11:47
@@ -17,7 +18,7 @@ const WHEEL_ORDER = ["E", "N", "W", "S"]; // brass points of the compass rug
 
 const freshState = () => ({
   cupMoved: false, drawerOpen: false, fuseBoxOpen: false, panelPower: false,
-  lightOn: false, bigKeyDropped: false, oilTaken: false, lampOiled: false, clicks: 0, doorUnlocked: false, won: false,
+  lightOn: false, bigKeyDropped: false, oilTaken: false, lampOiled: false, safeOpen: false, safeSymbols: [0,0,0], compassUsed: false, clicks: 0, doorUnlocked: false, won: false,
   dial: [0, 0, 0], keypadEntry: "", wheelStep: 0,
   inventory: [], selected: null, hintsUsed: 0, hintLevel: {},
   shipProgress: 0, startedAt: Date.now(), sound: true,
@@ -62,7 +63,7 @@ function render() {
   sceneEl.innerHTML = roomSvg(s);
   objective();
   const inv = $("inventory"); inv.innerHTML = "";
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     const id = s.inventory[i];
     if (!id) { inv.innerHTML += `<div class="empty-slot"></div>`; continue; }
     const b = document.createElement("button");
@@ -165,6 +166,32 @@ function showWheel() {
     render(); showWheel();
   });
 }
+const SAFE_SYMBOLS = ["⚓", "⭐", "🌊", "🔔"];
+const SAFE_CODE = [2, 0, 1]; // wave, anchor, star — read through the telescope
+function showSafe() {
+  openOverlay(`
+    <h2>Brass safe — three symbols</h2>
+    <p>Three symbol wheels. The keeper set them by what the sea shows him.
+    A telescope might read the ship's signal flags.</p>
+    <div class="dial-row">${s.safeSymbols.map((n, i) => `
+      <div class="dial">
+        <button class="dial-btn" data-safe="${i}">▲</button>
+        <div class="dial-num">${SAFE_SYMBOLS[n]}</div>
+        <button class="dial-btn" data-safe="${i}">▼</button>
+      </div>`).join("")}
+    </div>
+    <button class="big-action" id="safe-try">Try the safe</button>`);
+  document.querySelectorAll("[data-safe]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.safe;
+    s.safeSymbols[i] = (s.safeSymbols[i] + 1) % SAFE_SYMBOLS.length; click(); showSafe();
+  });
+  $("safe-try").onclick = () => {
+    if (s.safeSymbols.join() === SAFE_CODE.join()) {
+      s.safeOpen = true; clunk(); closeOverlay(); render();
+      give("compass", "The safe sighs open. Inside: the keeper's brass compass, needle trembling east.");
+    } else { beep(170, .22, "square"); toast("The safe refuses. Wave, anchor, star — as the ship signals."); }
+  };
+}
 function win() {
   s.won = true; render(); chime();
   const secs = Math.round((Date.now() - s.startedAt) / 1000);
@@ -191,6 +218,14 @@ const ACTIONS = {
     if (!s.oilTaken) { s.oilTaken = true; render(); give("oilCan", "Behind the supply crates: a can of lamp oil. Taken."); }
     else toast("Salt pork, rope, and forty years of keeper's odds and ends.");
   },
+  telescope: () => openOverlay(`
+    <h2>Through the telescope</h2>
+    <p>The ship is signalling with flags, over and over, the old keeper's code:</p>
+    <p style="font-size:34px;text-align:center">🌊 &nbsp;⚓ &nbsp;⭐</p>
+    <p><i>Wave. Anchor. Star.</i> She is asking the light to guide her home.</p>`),
+  safe: () => s.safeOpen
+    ? toast("The safe stands open. The compass was its only treasure.")
+    : showSafe(),
   coat: () => toast("The keeper's oilskin coat, still dripping. In the pocket: a note — \"East first.\" The rug again."),
   painting: () => openOverlay(`
     <h2>Painting — "Gulls over the wreck, 1887"</h2>
@@ -253,18 +288,24 @@ const ACTIONS = {
     }
     showWheel();
   },
-  rug: () => openOverlay(`
+  rug: () => {
+    if (s.inventory.includes("compass") && !s.compassUsed) {
+      s.compassUsed = true; chime(); render();
+      return toast("The compass needle swings and settles on the brass east point. East, north, west, south — the rug is a map.");
+    }
+    openOverlay(`
     <h2>The compass rug</h2>
     <p>Nine stars are woven around the compass rose, and the east point is brass-bright
     where boots have turned on it for years. Count the stars: <b>nine</b>.</p>
-    <p><i>"Stand where the wind points home — east first, and follow the brass around."</i></p>`),
+    <p><i>"Stand where the wind points home — east first, and follow the brass around."</i></p>`);
+  },
 };
 const LABELS = {
   window: "Window — the ship", lamp: "The great lamp", painting: "Painting, 1887",
   stove: "Iron stove", clock: "Clock, stopped 11:47", map: "Sea chart",
   cup: "Enamel cup", journal: "Keeper's journal", drawer: "Table drawer (lock)",
   fusebox: "Fuse box (dial lock)", panel: "Electric panel (keypad lock)",
-  lever: "Lamp lever", crate: "Supply crates", coat: "Keeper's coat", door: "Steel door (padlock + wheel)", rug: "Compass rug",
+  lever: "Lamp lever", crate: "Supply crates", telescope: "Brass telescope", safe: "Brass safe (symbol lock)", coat: "Keeper's coat", door: "Steel door (padlock + wheel)", rug: "Compass rug",
 };
 function bindHotspots() {
   document.querySelectorAll(".hotspot").forEach(el => {
@@ -341,7 +382,7 @@ const shot = new URLSearchParams(location.search).get("shot");
 if (shot === "hero") {
   Object.assign(s, { cupMoved: true, drawerOpen: true, fuseBoxOpen: true, panelPower: true,
     lightOn: true, bigKeyDropped: true, keypadEntry: "1147", dial: [7, 4, 9],
-    inventory: ["screwdriver", "journalPage", "oilCan", "bigKey"], oilTaken: true, lampOiled: true, shipProgress: .45 });
+    inventory: ["screwdriver", "journalPage", "oilCan", "compass", "bigKey"], oilTaken: true, lampOiled: true, safeOpen: true, shipProgress: .45 });
 } else if (shot === "keypad") {
   Object.assign(s, { cupMoved: true, drawerOpen: true, fuseBoxOpen: true, panelPower: true,
     keypadEntry: "114", dial: [7, 4, 9], inventory: ["screwdriver", "journalPage"], shipProgress: .3 });

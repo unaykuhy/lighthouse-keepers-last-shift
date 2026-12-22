@@ -295,6 +295,38 @@ export function roomSvg(s) {
   <rect class="ring" x="716" y="96" width="84" height="180" rx="12"/>
 </g>
 
+
+<!-- round two: telescope, signal flags, portrait, cat, safe -->
+<g>
+  <path d="M356 500 l64-34 10 16 -64 34 Z" fill="url(#brass)"/><path d="M420 466 l18-10 8 14 -18 10Z" fill="#8a6420"/>
+  <path d="M386 496 l-14 58 M398 490 l22 56" stroke="#5d3b1e" stroke-width="7" stroke-linecap="round"/>
+  <line x1="160" y1="118" x2="300" y2="104" stroke="#8a6420" stroke-width="3"/>
+  ${[['#b03a2e',176],['#f3e6c8',204],['#2e6b84',232],['#e8a33d',260]].map(([c,x],i)=>`<path d="M${x} ${116-i*3} h24 v30 h-24 Z" fill="${c}" stroke="rgba(60,40,20,.4)"/>`).join("")}
+  <rect x="872" y="140" width="62" height="80" rx="6" fill="#7a5326"/><rect x="880" y="148" width="46" height="64" fill="#a8ccd8"/>
+  <circle cx="903" cy="176" r="13" fill="#e8c39a"/><path d="M886 212 q17-22 34 0 Z" fill="#33505e"/>
+  <path d="M888 164 q15-12 30 0 l-4-12 h-22Z" fill="#22303a"/>
+  <g><ellipse cx="252" cy="620" rx="42" ry="17" fill="#8c6a4a"/><circle cx="218" cy="608" r="15" fill="#8c6a4a"/>
+  <path d="M206 598 l-4-12 12 6 M228 596 l6-11 6 12" fill="#8c6a4a"/>
+  <path d="M292 618 q26-6 22-26" fill="none" stroke="#8c6a4a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M210 608 q4 3 8 0 M224 608 q4 3 8 0" stroke="#33240f" stroke-width="2.4" fill="none"/>
+  <text x="252" y="648" text-anchor="middle" font-size="12" font-style="italic" fill="#ffe9b8">Miso, off duty</text></g>
+  <path d="M0 96 h1280" stroke="rgba(90,64,36,.35)" stroke-width="5"/>
+  ${[140,420,860,1120].map(x=>`<circle cx="${x}" cy="96" r="7" fill="#8a6420"/>`).join("")}
+</g>
+<g class="hotspot" data-action="telescope" tabindex="0" role="button" aria-label="Brass telescope">
+  <rect class="glow" x="336" y="446" width="128" height="116" rx="12" fill="#ffd76a"/>
+  <rect class="ring pulse" x="336" y="446" width="128" height="116" rx="12"/>
+</g>
+<g class="hotspot" data-action="safe" tabindex="0" role="button" aria-label="Brass safe">
+  <rect class="glow" x="986" y="540" width="104" height="92" rx="12" fill="#ffd76a"/>
+  <rect x="994" y="548" width="88" height="76" rx="10" fill="#3d4a54" stroke="#141e26" stroke-width="4"/>
+  <circle cx="1038" cy="586" r="24" fill="none" stroke="url(#brass)" stroke-width="7"/>
+  <circle cx="1038" cy="586" r="7" fill="url(#brass)"/>
+  ${[0,120,240].map(a=>`<line x1="1038" y1="586" x2="${1038+22*Math.cos(a*Math.PI/180)}" y2="${586+22*Math.sin(a*Math.PI/180)}" stroke="url(#brass)" stroke-width="5"/>`).join("")}
+  <text x="1038" y="542" text-anchor="middle" font-size="13" font-weight="bold" fill="#5d3b1e">SAFE</text>
+  <rect class="ring pulse" x="986" y="540" width="104" height="92" rx="12"/>
+</g>
+
 <!-- compass rug: the clue hidden in plain sight, nine stars -->
 <g class="hotspot" data-action="rug" tabindex="0" role="button" aria-label="Compass rug">
   <ellipse class="glow" cx="640" cy="638" rx="252" ry="52" fill="#ffd76a"/>
