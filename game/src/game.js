@@ -18,7 +18,7 @@ const WHEEL_ORDER = ["E", "N", "W", "S"]; // brass points of the compass rug
 
 const freshState = () => ({
   cupMoved: false, drawerOpen: false, fuseBoxOpen: false, panelPower: false,
-  lightOn: false, bigKeyDropped: false, oilTaken: false, lampOiled: false, safeOpen: false, safeSymbols: [0,0,0], compassUsed: false, clicks: 0, doorUnlocked: false, won: false,
+  lightOn: false, bigKeyDropped: false, oilTaken: false, lampOiled: false, safeOpen: false, safeSymbols: [0,0,0], compassUsed: false, clicks: 0, pages: 0, pageSpots: {}, doorUnlocked: false, won: false,
   dial: [0, 0, 0], keypadEntry: "", wheelStep: 0,
   inventory: [], selected: null, hintsUsed: 0, hintLevel: {},
   shipProgress: 0, startedAt: Date.now(), sound: true,
@@ -192,11 +192,20 @@ function showSafe() {
     } else { beep(170, .22, "square"); toast("The safe refuses. Wave, anchor, star — as the ship signals."); }
   };
 }
+function findPage(spot, normalMsg, pageMsg) {
+  if (!s.pageSpots[spot]) {
+    s.pageSpots[spot] = true; s.pages++; chime(); render();
+    return toast(`${pageMsg} (${s.pages} of 3 log pages found)`, 6500);
+  }
+  toast(normalMsg);
+}
 function win() {
   s.won = true; render(); chime();
   const secs = Math.round((Date.now() - s.startedAt) / 1000);
+  const stars = s.pages === 3 && s.hintsUsed === 0 ? "★★★ Keeper of the Reef" :
+    s.pages >= 2 ? "★★ Steady hand" : "★ The light turns again";
   $("win-stats").textContent =
-    `Escaped in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · Hints used: ${s.hintsUsed}`;
+    `Escaped in ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")} · Hints used: ${s.hintsUsed} · Log pages: ${s.pages}/3 · ${stars}`;
   $("win-screen").hidden = false;
 }
 
@@ -226,12 +235,14 @@ const ACTIONS = {
   safe: () => s.safeOpen
     ? toast("The safe stands open. The compass was its only treasure.")
     : showSafe(),
-  coat: () => toast("The keeper's oilskin coat, still dripping. In the pocket: a note — \"East first.\" The rug again."),
+  coat: () => findPage("coat", "The keeper's oilskin coat, still dripping. In the pocket: a note — \"East first.\" The rug again.",
+    "Log page: \"Year 31. Built the door to bolt when the light dies. Future Tomas: sorry.\""),
   painting: () => openOverlay(`
     <h2>Painting — "Gulls over the wreck, 1887"</h2>
     <p>Seven gulls wheel over a foundering ship. The keeper painted every one
     from life, the journal says. Count them: <b>seven</b>.</p>`),
-  stove: () => toast("The stove ticks with heat. At least the storm cannot have the fire."),
+  stove: () => findPage("stove", "The stove ticks with heat. At least the storm cannot have the fire.",
+    "Log page: \"Year 12. Miso arrived on a supply boat and never left. Neither did I.\""),
   clock: () => {
     if (s.bigKeyDropped && !s.inventory.includes("bigKey") && !s.doorUnlocked)
       return give("bigKey", "Beneath the clock: the big door key, dropped when the lamp lit. Taken.");
@@ -398,4 +409,15 @@ render();
 if (shot === "keypad") showKeypad();
 if (shot === "dial") showDial();
 if (shot === "win") { $("win-stats").textContent = "Escaped in 9:41 · Hints used: 1"; $("win-screen").hidden = false; }
-if (!shot) setTimeout(() => toast("Midnight. The lamp is dark, the door has bolted itself, and a ship is feeling for the reef. Look around, keeper."), 500);
+if (!shot) openOverlay(`
+  <h2>Midnight, 11:47</h2>
+  <div class="journal-text">
+    <p>You are <b>Tomas</b>, keeper of the Reef of Bells light for forty years.
+    Tonight the storm killed your lamp, the steel door bolted itself the way
+    you built it to, and a ship is feeling for the rocks in the dark.</p>
+    <p>Relight the lamp. Open the door. Bring her home.</p>
+  </div>
+  <p>Click the glowing objects. Count what the room shows you.
+  Three of your old log pages are hidden in this room — find them all.</p>
+  <button class="big-action" id="intro-go">Begin the last shift</button>`);
+if (!shot) $("intro-go").onclick = () => { closeOverlay(); toast("The ship's horn sounds, far and frightened. Look around, keeper."); };

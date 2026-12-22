@@ -344,5 +344,25 @@ export function roomSvg(s) {
   <text x="498" y="658" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffe9b8">W</text>
   <ellipse class="ring" cx="640" cy="638" rx="252" ry="52"/>
 </g>
+
+<!-- the keeper himself, foreground: you are not a cursor, you are Tomas -->
+<g>
+  <ellipse cx="150" cy="712" rx="120" ry="16" fill="rgba(20,12,4,.55)"/>
+  <path d="M92 720 q-6-150 34-196 q24-26 52 0 q40 46 34 196 Z" fill="#22303a"/>
+  <path d="M126 524 q26 18 52 0 l6 196 h-64 Z" fill="#2e4a5a"/>
+  <circle cx="152" cy="486" r="34" fill="#e8c39a"/>
+  <path d="M118 478 q34-30 68 0 l6-16 q-40-24-80 0 Z" fill="#16242c"/>
+  <rect x="112" y="474" width="80" height="10" rx="5" fill="#16242c"/>
+  <path d="M126 506 q26 26 52 0 q-4 34-26 38 q-22-4-26-38Z" fill="#d9d9d9"/>
+  <circle cx="140" cy="486" r="4" fill="#33240f"/><circle cx="164" cy="486" r="4" fill="#33240f"/>
+  <path d="M196 560 q44 18 58 58" fill="none" stroke="#22303a" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="258" cy="622" r="13" fill="#e8c39a"/>
+  <rect x="246" y="586" width="30" height="40" rx="7" fill="#2e3c46"/>
+  <rect x="252" y="592" width="18" height="28" rx="5" fill="#ffe9b8"/>
+  <path class="flame" d="M257 614 q4-12 8 0 q-4 5-8 0Z" fill="#ffb347"/>
+  <circle cx="261" cy="606" r="34" fill="url(#lampHalo)" opacity=".8"/>
+  ${[560,600,640].map(y=>`<circle cx="152" cy="${y}" r="5" fill="url(#brass)"/>`).join("")}
+</g>
+<rect width="1280" height="720" fill="none" stroke="rgba(10,16,22,.55)" stroke-width="46"/>
 </svg>`;
 }
